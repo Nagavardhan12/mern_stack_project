@@ -1,0 +1,50 @@
+/* components.css - shared small components (safe) */
+
+/* Button variants */
+.btn {
+  display: inline-block;
+  padding: 10px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  border: 0;
+  transition: transform 0.12s ease, opacity 0.12s ease;
+}
+
+.btn:active { transform: translateY(1px); }
+.btn:disabled { opacity: .6; cursor: not-allowed; }
+
+.btn-primary {
+  background: linear-gradient(135deg,#0b84ff,#5ac8fa);
+  color: #fff;
+}
+
+.btn-danger {
+  background: #ff6b6b;
+  color: white;
+}
+
+/* Inputs */
+.input, input[type="text"], input[type="email"], input[type="password"], textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid #d9e2ec;
+  font-size: 14px;
+  outline: none;
+  transition: box-shadow .12s ease, border-color .12s ease;
+}
+.input:focus, input:focus, textarea:focus {
+  box-shadow: 0 0 0 4px rgba(11,132,255,.08);
+  border-color: #0b84ff;
+}
+
+/* Small helper */
+.row { display:flex; gap:10px; }
+.col { flex:1; }
+
+.container-narrow {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 18px;
+}

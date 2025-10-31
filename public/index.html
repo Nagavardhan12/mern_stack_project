@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Travel Planner & Itinerary Builder</title>
+
+  <!-- External & Custom Styles -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/profile.css" />
+
+  <style>
+    :root {
+      --accent: #0b84ff;
+      --accent-gradient: linear-gradient(135deg, #0b84ff, #5ac8fa);
+      --muted: #657786;
+      --bg: #f4f7fb;
+    }
+
+    * { box-sizing: border-box; transition: all 0.2s ease; }
+
+    body {
+      font-family: "Inter", system-ui, Segoe UI, Roboto, Arial, sans-serif;
+      background: var(--bg);
+      margin: 0;
+      color: #102a43;
+    }
+
+    /* Layout */
+    .container { max-width: 1100px; margin: 26px auto; padding: 0 16px; }
+    .grid { display: grid; grid-template-columns: 1fr 380px; gap: 20px; }
+
+    /* Cards */
+    .card {
+      background: white;
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 6px 18px rgba(16, 42, 67, 0.08);
+    }
+    .card:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(16,42,67,0.12); }
+
+    /* Labels & Inputs */
+    label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+    input[type=text], input[type=date], textarea {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #d9e2ec;
+      border-radius: 8px;
+      font-size: 14px;
+      background: #fff;
+    }
+    input:focus, textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(11,132,255,0.2);
+      outline: none;
+    }
+
+    /* Buttons */
+    button {
+      background: var(--accent-gradient);
+      color: white;
+      border: 0;
+      padding: 10px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 500;
+    }
+    button:hover { opacity: 0.9; transform: translateY(-1px); }
+    button:active { transform: scale(0.97); }
+    .export { background: #fff; border: 1px solid #d9e2ec; color: var(--accent); }
+
+    /* Itinerary list */
+    ul.itinerary { list-style: none; padding: 0; margin: 0; }
+    li.item {
+      display: flex; gap: 10px; align-items: flex-start;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid #eef4fb;
+      margin-bottom: 10px;
+      background: #fdfdfd;
+    }
+    li.item:nth-child(even) { background: #f8fbff; }
+    .item .meta { flex: 1; }
+
+    /* Map */
+    #map {
+      height: 320px;
+      width: 100%;
+      border-radius: 12px;
+      margin-top: 14px;
+      box-shadow: 0 4px 14px rgba(16,42,67,0.1);
+    }
+
+    /* Footer */
+    footer {
+      margin-top: 18px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+    footer strong { color: var(--accent); }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .grid { grid-template-columns: 1fr; }
+      .container { padding: 12px; }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Navbar -->
+  <header class="navbar">
+    <div style="display:flex;align-items:center;gap:12px">
+      <svg width="36" height="36" viewBox="0 0 24 24" fill="none"
+        xmlns="http://www.w3.org/2000/svg">
+        <path d="M2 12l4-1 3 4 6-9 7 7" stroke="white"
+          stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <h1>Travel Planner & Itinerary Builder</h1>
+    </div>
+
+    <!-- Profile Section -->
+    <div class="user-menu">
+      <img src="images/user.png" alt="User" class="user-icon" id="userIcon" />
+      <div class="user-dropdown" id="userDropdown">
+        <p id="username">Traveler</p>
+        <p class="small">Adventure Mode</p>
+        <button onclick="logout()">Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="container">
+    <div class="grid">
+      <!-- Left Side -->
+      <section class="card">
+        <h2 style="margin-top:0">Create / Add Stop</h2>
+        <div style="margin-bottom:10px">
+          <label>Destination (City / Place)</label>
+          <input type="text" id="dest" placeholder="e.g., Kyoto, Japan" />
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
+          <div>
+            <label>Start date</label>
+            <input type="date" id="start" />
+          </div>
+          <div>
+            <label>End date</label>
+            <input type="date" id="end" />
+          </div>
+        </div>
+        <div style="margin-bottom:10px">
+          <label>Activities / Notes</label>
+          <textarea id="notes" rows="3" placeholder="Add things you'd like to do... e.g., temples, food, tours"></textarea>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <button id="addBtn">Add to Itinerary</button>
+          <button class="export" id="suggestBtn">Suggest route</button>
+          <div style="margin-left:auto" class="small">Stops: <span id="count">0</span></div>
+        </div>
+
+        <hr style="margin:14px 0;border:none;border-top:1px solid #f0f4f8">
+        <h3 style="margin:6px 0">Saved Itinerary</h3>
+        <ul class="itinerary" id="list"></ul>
+
+        <div style="display:flex;gap:8px;margin-top:10px">
+          <button id="exportJson">Export JSON</button>
+          <button id="printBtn">Print</button>
+          <button id="clearBtn" style="background:#ff6b6b">Clear</button>
+        </div>
+
+        <div id="map"></div>
+      </section>
+
+      <!-- Sidebar -->
+      <aside class="card">
+        <h3 style="margin-top:0">Itinerary Summary</h3>
+        <div class="small" id="summary">Add places to see a summary here.</div>
+
+        <hr style="margin:14px 0;border:none;border-top:1px solid #f0f4f8">
+        <h4>Quick Tips</h4>
+        <ul class="small">
+          <li>Group nearby activities to reduce travel time.</li>
+          <li>Keep buffer time for rest and transit.</li>
+          <li>Local experiences matter more than ticking boxes.</li>
+        </ul>
+
+        <hr style="margin:14px 0;border:none;border-top:1px solid #f0f4f8">
+        <h4>How to use</h4>
+        <ol class="small">
+          <li>Fill the form and click <b>Add to Itinerary</b>.</li>
+          <li>Reorder items by dragging (coming soon) or edit notes.</li>
+          <li>Export JSON or print your plan.</li>
+        </ol>
+      </aside>
+    </div>
+
+    <footer class="card" style="margin-top:18px">
+      <strong>Why this tool?</strong>
+      <p class="small">
+        This single-page planner helps you collect trip stops, compare dates, keep notes, export, and visualize your itinerary on a map.
+      </p>
+    </footer>
+  </main>
+
+  <!-- Scripts -->
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+  <script>
+    // === User Authentication Check ===
+    const user = JSON.parse(localStorage.getItem("user"));
+    if (!user) {
+      window.location.href = "login.html";
+    } else {
+      document.getElementById("username").innerText = user.name;
+    }
+
+    const userIcon = document.getElementById("userIcon");
+    const dropdown = document.getElementById("userDropdown");
+    userIcon.addEventListener("click", () => dropdown.classList.toggle("show"));
+
+    function logout() {
+      localStorage.clear();
+      window.location.href = "login.html";
+    }
+
+    // === Map & Itinerary Logic ===
+    const listEl = document.getElementById('list');
+    const dest = document.getElementById('dest');
+    const start = document.getElementById('start');
+    const end = document.getElementById('end');
+    const notes = document.getElementById('notes');
+    const addBtn = document.getElementById('addBtn');
+    const count = document.getElementById('count');
+    const summary = document.getElementById('summary');
+
+    let map = L.map('map').setView([20, 0], 2);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; <a href="https://www.openstreetmap.org/">OpenStreetMap</a> contributors'
+    }).addTo(map);
+    let markers = [];
+
+    function uid() {
+      return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+    }
+
+    function load() {
+      const data = JSON.parse(localStorage.getItem('itinerary') || '[]');
+      render(data);
+    }
+
+    function save(data) {
+      localStorage.setItem('itinerary', JSON.stringify(data));
+      render(data);
+    }
+
+    function render(data) {
+      listEl.innerHTML = '';
+      count.textContent = data.length;
+      markers.forEach(m => map.removeLayer(m));
+      markers = [];
+
+      if (data.length === 0) {
+        summary.textContent = 'Add places to see a summary here.';
+        return;
+      }
+
+      const days = data.reduce((s, item) => {
+        const sd = item.start || '';
+        const ed = item.end || '';
+        return s + (sd && ed ? ((new Date(ed) - new Date(sd)) / (1000*60*60*24) + 1) : 0);
+      }, 0);
+      summary.innerHTML = `<div>Stops: <b>${data.length}</b></div><div>Planned days (approx): <b>${Math.max(0, days)}</b></div>`;
+
+      data.forEach(item => {
+        const li = document.createElement('li');
+        li.className = 'item';
+        li.innerHTML = `
+          <div class="meta">
+            <div style="font-weight:600">${escapeHtml(item.dest || 'Untitled')}</div>
+            <div class="small">${item.start || '—'} to ${item.end || '—'}</div>
+            <div class="small" style="margin-top:6px">${escapeHtml(item.notes || '')}</div>
+          </div>
+          <div class="controls"><div class="actions">
+            <button onclick="edit('${item.id}')">Edit</button>
+            <button onclick="removeItem('${item.id}')" style="background:#ff6b6b">Remove</button>
+          </div></div>`;
+        listEl.appendChild(li);
+
+        if (item.lat && item.lng) {
+          const marker = L.marker([item.lat, item.lng]).addTo(map)
+            .bindPopup(`<b>${item.dest}</b><br>${item.start || ''} - ${item.end || ''}`);
+          markers.push(marker);
+        }
+      });
+
+      if (markers.length > 0) {
+        const group = L.featureGroup(markers);
+        map.fitBounds(group.getBounds().pad(0.2));
+      }
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\"/g,'&quot;').slice(0,1000);
+    }
+
+    addBtn.addEventListener('click', () => {
+      const d = JSON.parse(localStorage.getItem('itinerary') || '[]');
+      if (!dest.value.trim()) { alert('Please add a destination.'); return; }
+
+      fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(dest.value.trim())}`)
+      .then(r => r.json())
+      .then(res => {
+        let lat = null, lng = null;
+        if (res && res[0]) { lat = parseFloat(res[0].lat); lng = parseFloat(res[0].lon); }
+        const entry = { id: uid(), dest: dest.value.trim(), start: start.value, end: end.value, notes: notes.value.trim(), lat, lng };
+        d.push(entry);
+        save(d);
+        dest.value = ''; start.value = ''; end.value = ''; notes.value = '';
+      });
+    });
+
+    window.removeItem = function(id) {
+      const d = (JSON.parse(localStorage.getItem('itinerary') || '[]')).filter(x => x.id !== id);
+      save(d);
+    }
+
+    window.edit = function(id) {
+      const data = JSON.parse(localStorage.getItem('itinerary') || '[]');
+      const item = data.find(x => x.id === id);
+      if (!item) return;
+      const newDest = prompt('Destination', item.dest) || item.dest;
+      const newStart = prompt('Start date (YYYY-MM-DD)', item.start) || item.start;
+      const newEnd = prompt('End date (YYYY-MM-DD)', item.end) || item.end;
+      const newNotes = prompt('Notes', item.notes) || item.notes;
+      item.dest = newDest; item.start = newStart; item.end = newEnd; item.notes = newNotes;
+      save(data);
+    }
+
+    document.getElementById('exportJson').addEventListener('click', () => {
+      const d = localStorage.getItem('itinerary') || '[]';
+      const blob = new Blob([d], {type:'application/json'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'itinerary.json'; a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById('clearBtn').addEventListener('click', () => {
+      if (confirm('Clear saved itinerary?')) { localStorage.removeItem('itinerary'); load(); }
+    });
+
+    document.getElementById('printBtn').addEventListener('click', () => {
+      const data = JSON.parse(localStorage.getItem('itinerary') || '[]');
+      const w = window.open('', '_blank');
+      w.document.write('<html><head><title>Itinerary</title></head><body>');
+      w.document.write('<h1>Your Itinerary</h1>');
+      data.forEach(i => {
+        w.document.write(`<h3>${i.dest}</h3><div>${i.start || ''} — ${i.end || ''}</div><div>${i.notes || ''}</div><hr>`);
+      });
+      w.document.write('</body></html>');
+      w.document.close();
+      w.print();
+    });
+
+    document.getElementById('suggestBtn').addEventListener('click', () => {
+      const data = JSON.parse(localStorage.getItem('itinerary') || '[]');
+      data.sort((a,b) => {
+        if (a.start && b.start) return new Date(a.start) - new Date(b.start);
+        if (a.start) return -1;
+        if (b.start) return 1;
+        return 0;
+      });
+      save(data);
+      alert('Suggested routing: sorted by start date.');
+    });
+
+    load();
+  </script>
+</body>
+</html>

@@ -1,0 +1,63 @@
+/* profile.css - only for navbar/profile menu */
+
+/* navbar wrapper should use a specific class to avoid collisions */
+.navbar {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding: 12px 20px;
+  background: linear-gradient(135deg,#0b84ff,#5ac8fa);
+  color: #fff;
+  box-shadow: 0 3px 12px rgba(16, 42, 67, 0.12);
+}
+
+/* user-menu: scoped to .user-menu */
+.user-menu {
+  position: relative;
+  display:flex;
+  align-items:center;
+  gap: 12px;
+}
+
+.user-icon {
+  width:40px;
+  height:40px;
+  border-radius:50%;
+  object-fit:cover;
+  border: 2px solid rgba(255,255,255,0.9);
+  cursor:pointer;
+}
+
+/* dropdown */
+.user-dropdown {
+  position:absolute;
+  top: calc(100% + 8px);
+  right:0;
+  background:white;
+  color:#102a43;
+  border-radius:10px;
+  border: 1px solid #eef4fb;
+  min-width:180px;
+  padding:10px;
+  box-shadow: 0 8px 24px rgba(16,42,67,0.12);
+  display:none;
+  z-index:2000;
+}
+
+.user-dropdown.show { display:block; }
+
+.user-dropdown p { margin: 0 0 8px 0; font-weight:600; }
+.user-dropdown .small { font-size:13px; color:#657786; margin-bottom:8px; }
+
+/* logout button inside dropdown */
+.user-dropdown button {
+  width:100%;
+  padding:8px 10px;
+  border-radius:8px;
+  border:0;
+  background:#ff6b6b;
+  color:#fff;
+  font-weight:600;
+}
+
+/* make sure profile.css is specific so it won't override other page rules */

@@ -1,0 +1,35 @@
+/* auth.css - only used by signin.html */
+
+/* layout: center card */
+.auth-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(180deg,#e6f2ff,#f6fbff);
+  padding: 40px 16px;
+}
+
+.auth-card {
+  width: 360px;
+  background: #fff;
+  border-radius: 14px;
+  box-shadow: 0 10px 30px rgba(10, 30, 60, 0.08);
+  padding: 26px;
+}
+
+/* headings */
+.auth-card h2 { margin-bottom: 10px; font-size: 20px; color: #102a43; }
+
+/* forms */
+.auth-card form { display: grid; gap: 10px; }
+
+/* secondary button style */
+.btn-secondary {
+  background: #fff;
+  color: #0b84ff;
+  border: 1px solid #d9e2ec;
+}
+
+/* small message under form */
+.auth-msg { color: #e03e4c; min-height: 18px; font-size: 13px; }

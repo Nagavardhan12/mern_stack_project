@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Login - Travel Planner</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: "Inter", system-ui, sans-serif;
+      background: linear-gradient(135deg, #0b84ff, #5ac8fa);
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #102a43;
+    }
+
+    .auth-card {
+      background: #fff;
+      padding: 36px 40px;
+      border-radius: 16px;
+      width: 340px;
+      box-shadow: 0 8px 28px rgba(16, 42, 67, 0.15);
+      text-align: center;
+    }
+
+    h2 {
+      margin-top: 0;
+      color: #0b84ff;
+      font-size: 22px;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #d9e2ec;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      font-size: 15px;
+    }
+
+    input:focus {
+      border-color: #0b84ff;
+      box-shadow: 0 0 0 3px rgba(11,132,255,0.15);
+      outline: none;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      background: linear-gradient(135deg, #0b84ff, #5ac8fa);
+      border: none;
+      border-radius: 8px;
+      color: white;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 15px;
+    }
+
+    button:hover {
+      opacity: 0.9;
+    }
+
+    p {
+      font-size: 14px;
+      margin-top: 14px;
+    }
+
+    a {
+      color: #0b84ff;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="auth-card">
+    <h2>Welcome Back</h2>
+    <form id="loginForm">
+      <input type="email" id="loginEmail" placeholder="Email" required />
+      <input type="password" id="loginPassword" placeholder="Password" required />
+      <button type="submit">Login</button>
+    </form>
+
+    <p>Don't have an account? <a href="signin.html">Sign Up</a></p>
+  </div>
+
+  <script src="js/login.js"></script>
+</body>
+</html>
